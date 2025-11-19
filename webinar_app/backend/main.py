@@ -2,6 +2,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import shutil
 import os
+import traceback
 from typing import List
 from dotenv import load_dotenv
 
@@ -41,6 +42,7 @@ async def process_parent_child(request: ProcessRequest):
             preview_chunks=["Parent-Child Index Created"]
         )
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/query_pc", response_model=ParentChildResponse)
@@ -54,6 +56,7 @@ async def query_parent_child(request: QueryRequest):
         
         return ParentChildResponse(parents=formatted_parents, children=formatted_children, query_embedding=query_embedding)
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/expand", response_model=ExpansionResponse)
@@ -62,6 +65,7 @@ async def expand_query_endpoint(request: ExpansionRequest):
         queries = expand_query(request.query)
         return ExpansionResponse(queries=queries)
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/generate", response_model=GenerateResponse)
@@ -70,6 +74,7 @@ async def generate_response(request: GenerateRequest):
         answer = generate_answer(request.query, request.context_chunks)
         return GenerateResponse(answer=answer)
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/convert", response_model=ConversionResponse)
@@ -78,6 +83,7 @@ async def convert_document(request: ProcessRequest):
         markdown = convert_to_markdown(request.file_path)
         return ConversionResponse(markdown_content=markdown)
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/rerank", response_model=RerankResponse)
@@ -102,6 +108,7 @@ async def rerank_results(request: RerankRequest):
             
         return RerankResponse(results=formatted_results, query_embedding=query_embedding)
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/")
@@ -116,6 +123,7 @@ async def upload_file(file: UploadFile = File(...)):
             shutil.copyfileobj(file.file, buffer)
         return {"file_path": file_path, "filename": file.filename}
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/process", response_model=ProcessResponse)
@@ -141,6 +149,7 @@ async def process_document(request: ProcessRequest):
             embedding_preview=embedding_preview
         )
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/query", response_model=QueryResponse)
@@ -161,4 +170,5 @@ async def query_document(request: QueryRequest):
             
         return QueryResponse(results=formatted_results, query_embedding=query_embedding)
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
